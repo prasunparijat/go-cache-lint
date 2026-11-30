@@ -67,11 +67,6 @@ export function App() {
               {item.label}
             </button>
           ))}
-          {graph && (
-            <span className="text-[11px] font-mono text-slate-400 border-l border-slate-200 pl-4">
-              {graph.diagnostics.length} hazards
-            </span>
-          )}
           <a
             href="https://github.com/prasunparijat/go-cache-lint"
             target="_blank"
