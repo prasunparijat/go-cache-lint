@@ -42,14 +42,16 @@ export function App() {
             Cache Flow Explorer
           </span>
         </div>
-        {graph && (
-          <div className="text-xs text-slate-500 font-mono">
-            {graph.endpoints.length} endpoints · {graph.caches.length} caches ·{' '}
-            <span className={graph.diagnostics.length > 0 ? 'text-rose-600 font-semibold' : 'text-emerald-600'}>
-              {graph.diagnostics.length} diagnostics
-            </span>
-          </div>
-        )}
+        <div className="flex items-center gap-3">
+          {graph && (
+            <div className="text-xs text-slate-500 font-mono">
+              {graph.endpoints.length} endpoints ·{' '}
+              <span className={graph.diagnostics.length > 0 ? 'text-rose-600 font-semibold' : 'text-emerald-600'}>
+                {graph.diagnostics.length} hazards
+              </span>
+            </div>
+          )}
+        </div>
       </header>
 
       <div className="flex-1 flex overflow-hidden">
