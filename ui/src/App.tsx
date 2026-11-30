@@ -43,7 +43,8 @@ export function App() {
   return (
     <div className="h-screen w-screen flex flex-col bg-white text-slate-900">
       <header className="h-14 border-b border-slate-200 bg-white px-6 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
+          <img src="./go-cache-lint-icon.svg" alt="go-cache-lint" className="w-6 h-6" />
           <span className="font-mono font-bold text-sm tracking-tight text-slate-900">
             go-cache-lint
           </span>

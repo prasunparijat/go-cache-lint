@@ -1,6 +1,18 @@
+<p align="center">
+  <img src="ui/public/go-cache-lint-logo.svg" alt="go-cache-lint" width="320" />
+</p>
+
+<p align="center">
+  <a href="https://go.dev/"><img src="https://img.shields.io/badge/Go-1.26+-00ADD8?style=flat-square&logo=go" alt="Go Version"></a>
+  <a href="https://pkg.go.dev/github.com/prasunparijat/go-cache-lint"><img src="https://img.shields.io/badge/pkg.go.dev-reference-007d9c?style=flat-square&logo=go" alt="Go Reference"></a>
+  <a href="https://prasunparijat.github.io/go-cache-lint/"><img src="https://img.shields.io/badge/Playground-Live%20Demo-0ea5e9?style=flat-square" alt="Live Playground"></a>
+  <a href="https://prometheus.io/"><img src="https://img.shields.io/badge/Metrics-Prometheus%20%7C%20Grafana-E6522C?style=flat-square&logo=prometheus" alt="Prometheus & Grafana"></a>
+  <a href="https://github.com/prasunparijat/go-cache-lint/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-10b981?style=flat-square" alt="License"></a>
+</p>
+
 # go-cache-lint
 
-Declarative cache annotations (`@Cacheable`, `@CachePut`, `@CacheEvict`, `@Caching`), compile-time static analysis (`go/analysis`), zero-reflection code generation, and an interactive Swagger-style 2D/3D Cache Flow Explorer for Go backends.
+Declarative cache annotations (`@Cacheable`, `@CachePut`, `@CacheEvict`, `@Caching`), compile-time static analysis (`go/analysis`), zero-reflection code generation, TAT/hit-miss metrics, and an interactive Cache Flow Explorer for Go backends.
 
 ## Features
 
@@ -19,25 +31,23 @@ Declarative cache annotations (`@Cacheable`, `@CachePut`, `@CacheEvict`, `@Cachi
   ```bash
   go-cache-lint generate --pkg cachegen -o cache_gen.go ./examples/ecommerce-api/...
   ```
-- **Interactive 2D Flow & 3D Topology UI** (`ui/`): Built with React, `@xyflow/react`, `dagre`, `motion`, and `@react-three/fiber`.
+- **Config-Based TAT & Hit/Miss Metrics** (`pkg/metrics`): Prometheus `/metrics` exposition and [Grafana Dashboard](docs/grafana-dashboard.json) via `cache-lint.yaml`.
+- **Interactive Playground & Flow Explorer** (`ui/`): Built with React, `@xyflow/react`, `dagre`, and `motion`.
 
 ## Quick Start
 
 ```bash
-# 1. Build the embedded UI
-cd ui && npm install && npm run build && cd ..
+# Install CLI
+go install github.com/prasunparijat/go-cache-lint/cmd/go-cache-lint@latest
 
-# 2. Run unit tests
-go test ./...
+# Lint the example e-commerce API
+go-cache-lint lint ./examples/ecommerce-api/...
 
-# 3. Lint the example e-commerce API
-go run ./cmd/go-cache-lint lint ./examples/ecommerce-api/...
-
-# 4. Launch the interactive UI
-go run ./cmd/go-cache-lint serve ./examples/ecommerce-api/...
+# Launch the interactive UI
+go-cache-lint serve ./examples/ecommerce-api/...
 ```
 
-Open `http://localhost:8080` to explore API flows, cache blast-radius graphs, and 3D cache topology.
+Open `http://localhost:8080` (or visit the [Live GitHub Pages Playground](https://prasunparijat.github.io/go-cache-lint/)).
 
 ## Architecture & ADRs
 
