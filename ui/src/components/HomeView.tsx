@@ -92,6 +92,47 @@ export const HomeView: React.FC<Props> = ({ onNavigate }) => {
             </p>
           </div>
         </section>
+
+        {/* Standard Footer */}
+        <footer className="border-t border-slate-200 pt-8 pb-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500">
+          <div className="flex items-center gap-2">
+            <span className="font-semibold text-slate-700">go-cache-lint</span>
+            <span>·</span>
+            <span>MIT License</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-5">
+            <button onClick={() => onNavigate('docs')} className="hover:text-slate-900 transition">
+              Docs
+            </button>
+            <button onClick={() => onNavigate('playground')} className="hover:text-slate-900 transition">
+              Playground
+            </button>
+            <a
+              href="https://github.com/prasunparijat/go-cache-lint"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-slate-900 transition"
+            >
+              GitHub
+            </a>
+            <a
+              href="https://github.com/prasunparijat/go-cache-lint/issues"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-slate-900 transition"
+            >
+              Issues
+            </a>
+            <a
+              href="https://github.com/prasunparijat/go-cache-lint/releases"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-slate-900 transition"
+            >
+              Releases
+            </a>
+          </div>
+        </footer>
       </div>
     </div>
   );
