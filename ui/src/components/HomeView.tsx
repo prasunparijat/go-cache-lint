@@ -18,8 +18,14 @@ export const HomeView: React.FC<Props> = ({ onNavigate }) => {
     <div className="h-full overflow-y-auto bg-white">
       <div className="max-w-4xl mx-auto px-8 py-16 space-y-16">
         {/* Hero */}
-        <section className="space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-xs font-medium">
+        <section className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-br from-sky-50/70 via-white/80 to-slate-50/70 backdrop-blur-md p-8 sm:p-10 space-y-6">
+          <img
+            src="./go-cache-lint-icon.svg"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute -right-8 -bottom-8 w-64 h-64 opacity-[0.07]"
+          />
+          <div className="relative inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/20 text-sky-700 text-xs font-medium">
             Compile-time cache safety for Go
           </div>
           <h1 className="text-4xl sm:text-5xl font-bold text-slate-900 tracking-tight leading-[1.15]">
