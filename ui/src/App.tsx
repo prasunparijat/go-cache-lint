@@ -8,6 +8,13 @@ import { InspectorDrawer } from './components/InspectorDrawer';
 import { sampleGraph } from './data/sampleGraph';
 import { CacheBucket, CacheGraph, EndpointNode, FlowHop } from './types';
 
+const navItems: { id: 'playground' | 'api' | 'cache' | 'docs'; label: string }[] = [
+  { id: 'playground', label: 'Play' },
+  { id: 'api', label: 'API Flow' },
+  { id: 'cache', label: 'Caches' },
+  { id: 'docs', label: 'Docs' },
+];
+
 export function App() {
   const [graph, setGraph] = useState<CacheGraph | null>(null);
   const [mode, setMode] = useState<'playground' | 'api' | 'cache' | 'docs'>('playground');
@@ -24,7 +31,6 @@ export function App() {
         if (data.caches.length > 0) setSelectedCache(data.caches[0]);
       })
       .catch(() => {
-        // Fallback to bundled sampleGraph for GitHub Pages static hosting
         setGraph(sampleGraph);
         if (sampleGraph.endpoints.length > 0) setSelectedEndpoint(sampleGraph.endpoints[0]);
         if (sampleGraph.caches.length > 0) setSelectedCache(sampleGraph.caches[0]);
@@ -32,34 +38,44 @@ export function App() {
   }, []);
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-slate-50 text-slate-900">
-      <header className="h-12 border-b border-slate-200 bg-white px-4 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
+    <div className="h-screen w-screen flex flex-col bg-white text-slate-900">
+      <header className="h-14 border-b border-slate-200 bg-white px-6 flex items-center justify-between shrink-0">
+        <div className="flex items-center gap-3">
           <span className="font-mono font-bold text-sm tracking-tight text-slate-900">
             go-cache-lint
           </span>
-          <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
-            Cache Flow Explorer
+          <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+            v0.1
           </span>
         </div>
-        <div className="flex items-center gap-3">
+
+        <nav className="flex items-center gap-6">
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => setMode(item.id)}
+              className={`text-xs transition ${
+                mode === item.id
+                  ? 'font-semibold text-sky-600'
+                  : 'font-medium text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
           {graph && (
-            <div className="text-xs text-slate-500 font-mono">
-              {graph.endpoints.length} endpoints ·{' '}
-              <span className={graph.diagnostics.length > 0 ? 'text-rose-600 font-semibold' : 'text-emerald-600'}>
-                {graph.diagnostics.length} hazards
-              </span>
-            </div>
+            <span className="text-[11px] font-mono text-slate-400 border-l border-slate-200 pl-4">
+              {graph.diagnostics.length} hazards
+            </span>
           )}
-        </div>
+        </nav>
       </header>
 
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex overflow-hidden bg-slate-50/40">
         <EndpointSidebar
           endpoints={graph?.endpoints || []}
           caches={graph?.caches || []}
           mode={mode}
-          onModeChange={setMode}
           selectedEndpointId={selectedEndpoint?.id || null}
           selectedCacheName={selectedCache?.name || null}
           onSelectEndpoint={(ep) => {
