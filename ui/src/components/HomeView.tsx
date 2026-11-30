@@ -1,11 +1,19 @@
-import React from 'react';
-import { ArrowRight, ShieldCheck, Zap, Activity, Terminal } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowRight, ShieldCheck, Zap, Activity, Terminal, Copy, Check } from 'lucide-react';
 
 interface Props {
   onNavigate: (mode: 'playground' | 'api' | 'docs') => void;
 }
 
 export const HomeView: React.FC<Props> = ({ onNavigate }) => {
+  const [copied, setCopied] = useState(false);
+  const installCmd = 'go install github.com/prasunparijat/go-cache-lint/cmd/go-cache-lint@latest';
+
+  const copyInstall = () => {
+    navigator.clipboard.writeText(installCmd);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
   return (
     <div className="h-full overflow-y-auto bg-white">
       <div className="max-w-4xl mx-auto px-8 py-16 space-y-16">
@@ -41,7 +49,21 @@ export const HomeView: React.FC<Props> = ({ onNavigate }) => {
           <div className="pt-2">
             <div className="inline-flex items-center gap-3 px-4 py-2.5 rounded-xl bg-slate-950 text-slate-100 font-mono text-xs">
               <Terminal className="w-3.5 h-3.5 text-slate-400" />
-              <span>go install github.com/prasunparijat/go-cache-lint/cmd/go-cache-lint@latest</span>
+              <span>{installCmd}</span>
+              <button
+                onClick={copyInstall}
+                className="ml-2 inline-flex items-center gap-1 text-slate-400 hover:text-white transition"
+                aria-label="Copy install command"
+              >
+                {copied ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <span className="text-[11px] text-emerald-400">Copied</span>
+                  </>
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
+              </button>
             </div>
           </div>
         </section>

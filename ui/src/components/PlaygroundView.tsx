@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Play, RotateCcw, Database, Server, AlertTriangle, Download, Upload } from 'lucide-react';
+import { Play, RotateCcw, Database, Server, AlertTriangle, Download, Upload, Copy, Check } from 'lucide-react';
 import { CacheGraph, EndpointNode } from '../types';
 
 interface Props {
@@ -22,6 +22,7 @@ export const PlaygroundView: React.FC<Props> = ({ endpoints, onLoadGraph }) => {
   const [lastTat, setLastTat] = useState<number | null>(null);
   const [lastSource, setLastSource] = useState<'cache' | 'db' | null>(null);
   const [lastAction, setLastAction] = useState<string>('Click any endpoint below — or try "1. Read" then "2. Missing Evict" to see a stale cache bug.');
+  const [copiedFix, setCopiedFix] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const activeKey = 'users:u-1';
 
@@ -202,9 +203,21 @@ export const PlaygroundView: React.FC<Props> = ({ endpoints, onLoadGraph }) => {
               <strong>Stale Cache Detected:</strong> DB is at <code>v{dbVersion}</code> while cache still serves older data.
             </span>
           </div>
-          <code className="px-2 py-1 rounded bg-white border border-rose-200 text-rose-700 font-mono text-[11px] shrink-0">
-            // @CacheEvict(cache="users", key="#id")
-          </code>
+          <button
+            onClick={() => {
+              navigator.clipboard.writeText('// @CacheEvict(cache="users", key="#id")');
+              setCopiedFix(true);
+              setTimeout(() => setCopiedFix(false), 1500);
+            }}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white border border-rose-200 text-rose-700 font-mono text-[11px] shrink-0 hover:bg-rose-100/50 transition"
+          >
+            <span>// @CacheEvict(cache="users", key="#id")</span>
+            {copiedFix ? (
+              <Check className="w-3.5 h-3.5 text-emerald-600" />
+            ) : (
+              <Copy className="w-3.5 h-3.5 opacity-70" />
+            )}
+          </button>
         </div>
       )}
 

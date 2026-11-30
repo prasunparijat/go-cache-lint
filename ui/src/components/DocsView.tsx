@@ -33,7 +33,14 @@ const TerminalBlock: React.FC<{ title?: string; code: string }> = ({ title = 'Te
       <div className="flex items-center justify-between px-3.5 py-2 border-b border-slate-800/80 text-[11px] font-mono text-slate-400">
         <span>{title}</span>
         <button onClick={copy} className="hover:text-white transition flex items-center gap-1">
-          {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+          {copied ? (
+            <>
+              <Check className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="text-emerald-400">Copied</span>
+            </>
+          ) : (
+            <Copy className="w-3.5 h-3.5" />
+          )}
         </button>
       </div>
       <pre className="p-4 text-xs font-mono text-slate-100 overflow-x-auto leading-relaxed">
