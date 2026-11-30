@@ -68,8 +68,21 @@ export const PlaygroundView: React.FC<Props> = ({ endpoints }) => {
   };
 
   return (
-    <div className="h-full overflow-y-auto p-6 max-w-4xl mx-auto space-y-5">
-      {/* Compact Stats & Reset Bar */}
+    <div className="h-full overflow-y-auto bg-white px-10 py-8">
+      <div className="max-w-4xl space-y-6">
+        <header className="space-y-2 border-b border-slate-200 pb-6">
+          <div className="text-xs font-semibold uppercase tracking-wider text-sky-600">
+            Playground
+          </div>
+          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
+            Interactive Cache Simulator
+          </h1>
+          <p className="text-sm text-slate-600">
+            Fire simulated API hits to observe cache fills, evictions, TAT, and stale-write hazards.
+          </p>
+        </header>
+
+        {/* Compact Stats & Reset Bar */}
       <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-white border border-slate-200">
         <div className="flex items-center gap-6 text-xs font-mono">
           <span>
@@ -171,6 +184,7 @@ export const PlaygroundView: React.FC<Props> = ({ endpoints }) => {
           </div>
         </div>
       </div>
+    </div>
     </div>
   );
 };
