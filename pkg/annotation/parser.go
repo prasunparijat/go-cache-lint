@@ -84,6 +84,7 @@ func isAnnotationStart(line string) bool {
 	return strings.HasPrefix(line, "@Cacheable") ||
 		strings.HasPrefix(line, "@CachePut") ||
 		strings.HasPrefix(line, "@CacheEvict") ||
+		strings.HasPrefix(line, "@CacheNoEvict") ||
 		strings.HasPrefix(line, "@Caching")
 }
 
@@ -132,6 +133,8 @@ func parseSingleAnnotation(raw string, line int) (Annotation, error) {
 		return parseCachePut(raw, line)
 	case strings.HasPrefix(raw, "@CacheEvict"):
 		return parseCacheEvict(raw, line)
+	case strings.HasPrefix(raw, "@CacheNoEvict"):
+		return parseCacheNoEvict(raw, line)
 	case strings.HasPrefix(raw, "@Caching"):
 		return parseCaching(raw, line)
 	default:
@@ -355,4 +358,24 @@ func unwrapBraces(s string) string {
 		return strings.TrimSpace(s[1 : len(s)-1])
 	}
 	return s
+}
+
+func parseCacheNoEvict(raw string, line int) (CacheNoEvict, error) {
+	body, err := extractBody(raw, "@CacheNoEvict")
+	if err != nil {
+		return CacheNoEvict{}, err
+	}
+	attrs, err := parseAttributes(body)
+	if err != nil {
+		return CacheNoEvict{}, fmt.Errorf("@CacheNoEvict: %w", err)
+	}
+	reason := strings.TrimSpace(attrs["reason"])
+	if reason == "" {
+		return CacheNoEvict{}, fmt.Errorf("@CacheNoEvict requires a non-empty reason=\"...\" explaining why invalidation is not needed")
+	}
+	return CacheNoEvict{
+		Reason: reason,
+		Cache:  attrs["cache"],
+		Line:   line,
+	}, nil
 }

@@ -215,6 +215,12 @@ func BuildGraph(patterns ...string) (*CacheGraph, error) {
 							addOp("PUT", a.Cache, a.Key, a.RawTTL)
 						case annotation.CacheEvict:
 							addOp("EVICT", a.Cache, a.Key, "")
+						case annotation.CacheNoEvict:
+							cacheLabel := a.Cache
+							if cacheLabel == "" {
+								cacheLabel = "exempt"
+							}
+							addOp("NO_EVICT", cacheLabel, a.Reason, "")
 						case annotation.Caching:
 							for _, ev := range a.Evicts {
 								addOp("EVICT", ev.Cache, ev.Key, "")

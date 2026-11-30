@@ -66,3 +66,26 @@ func MissingKey() {}
 	_, err = ParseCommentGroup(fset, f.Decls[0].(*ast.FuncDecl).Doc)
 	assert.Error(t, err)
 }
+
+func TestParseCacheNoEvict(t *testing.T) {
+	src := `package demo
+// @CacheNoEvict(reason="append-only audit log is never cached", cache="users")
+func WriteAudit() {}
+
+// @CacheNoEvict(reason=" ")
+func EmptyReason() {}
+`
+	fset := token.NewFileSet()
+	f, err := parser.ParseFile(fset, "noevict.go", src, parser.ParseComments)
+	require.NoError(t, err)
+
+	anns, err := ParseCommentGroup(fset, f.Decls[0].(*ast.FuncDecl).Doc)
+	require.NoError(t, err)
+	require.Len(t, anns, 1)
+	ne := anns[0].(CacheNoEvict)
+	assert.Equal(t, "append-only audit log is never cached", ne.Reason)
+	assert.Equal(t, "users", ne.Cache)
+
+	_, err = ParseCommentGroup(fset, f.Decls[1].(*ast.FuncDecl).Doc)
+	assert.Error(t, err)
+}

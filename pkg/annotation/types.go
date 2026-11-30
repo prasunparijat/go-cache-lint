@@ -6,10 +6,11 @@ import "time"
 type Kind string
 
 const (
-	KindCacheable  Kind = "Cacheable"
-	KindCachePut   Kind = "CachePut"
-	KindCacheEvict Kind = "CacheEvict"
-	KindCaching    Kind = "Caching"
+	KindCacheable    Kind = "Cacheable"
+	KindCachePut     Kind = "CachePut"
+	KindCacheEvict   Kind = "CacheEvict"
+	KindCacheNoEvict Kind = "CacheNoEvict"
+	KindCaching      Kind = "Caching"
 )
 
 // Annotation is the common interface implemented by all parsed cache annotations.
@@ -54,6 +55,17 @@ type CacheEvict struct {
 
 func (c CacheEvict) GetKind() Kind { return KindCacheEvict }
 func (c CacheEvict) GetLine() int  { return c.Line }
+
+// CacheNoEvict represents @CacheNoEvict(reason="...", cache="...").
+// It explicitly documents that a write function does not require cache invalidation.
+type CacheNoEvict struct {
+	Reason string
+	Cache  string
+	Line   int
+}
+
+func (c CacheNoEvict) GetKind() Kind { return KindCacheNoEvict }
+func (c CacheNoEvict) GetLine() int  { return c.Line }
 
 // Caching represents @Caching(evict={...}, put={...}).
 type Caching struct {

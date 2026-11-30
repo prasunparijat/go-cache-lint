@@ -45,3 +45,9 @@ func DeleteOrphan(ctx context.Context, id string) error { // want "GCL004"
 func GetUserBadField(ctx context.Context, user *User) (*User, error) { // want "GCL005"
 	return user, nil
 }
+
+// Exempted write: @CacheNoEvict documents why invalidation is not needed
+// @CacheNoEvict(reason="append-only audit log is never cached")
+func UpdateAuditLog(ctx context.Context, msg string) error {
+	return nil
+}

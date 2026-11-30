@@ -72,7 +72,7 @@ func RunRules(pass *analysis.Pass, index map[string]*FuncInfo, ordered []*FuncIn
 			targetCache := inferCacheName(fn.Name, readers)
 			pass.Report(analysis.Diagnostic{
 				Pos:     fn.Decl.Pos(),
-				Message: fmt.Sprintf("GCL001: write function %q has no @CacheEvict or @CachePut in its call chain (potential stale cache for %q)", fn.Name, targetCache),
+				Message: fmt.Sprintf("GCL001: write function %q has no @CacheEvict, @CachePut, or @CacheNoEvict(reason=...) in its call chain (potential stale cache for %q)", fn.Name, targetCache),
 				SuggestedFixes: []analysis.SuggestedFix{
 					{
 						Message: fmt.Sprintf("Add @CacheEvict(cache=%q, allEntries=true)", targetCache),
@@ -184,9 +184,13 @@ func hasCacheMutationInChain(fn *FuncInfo, callers map[string][]*FuncInfo, visit
 	}
 	visited[fn.Key] = true
 	for _, ann := range fn.Annotations {
-		switch ann.(type) {
+		switch a := ann.(type) {
 		case annotation.CacheEvict, annotation.CachePut, annotation.Caching:
 			return true
+		case annotation.CacheNoEvict:
+			if strings.TrimSpace(a.Reason) != "" {
+				return true
+			}
 		}
 	}
 	for _, caller := range callers[fn.Key] {
