@@ -5,7 +5,7 @@ import { CacheBucket, EndpointNode } from '../types';
 interface Props {
   endpoints: EndpointNode[];
   caches: CacheBucket[];
-  mode: 'playground' | 'api' | 'cache' | 'docs';
+  mode: 'home' | 'playground' | 'api' | 'cache' | 'docs';
   selectedEndpointId: string | null;
   selectedCacheName: string | null;
   onSelectEndpoint: (ep: EndpointNode) => void;
@@ -37,7 +37,7 @@ export const EndpointSidebar: React.FC<Props> = ({
     return map;
   }, [endpoints, query]);
 
-  if (mode === 'docs') {
+  if (mode === 'docs' || mode === 'home') {
     return null;
   }
 

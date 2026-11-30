@@ -5,11 +5,13 @@ import { FlowCanvas } from './components/FlowCanvas';
 import { BlastRadiusView } from './components/BlastRadiusView';
 import { PlaygroundView } from './components/PlaygroundView';
 import { DocsView } from './components/DocsView';
+import { HomeView } from './components/HomeView';
 import { InspectorDrawer } from './components/InspectorDrawer';
 import { sampleGraph } from './data/sampleGraph';
 import { CacheBucket, CacheGraph, EndpointNode, FlowHop } from './types';
 
-const navItems: { id: 'playground' | 'api' | 'cache' | 'docs'; label: string }[] = [
+const navItems: { id: 'home' | 'playground' | 'api' | 'cache' | 'docs'; label: string }[] = [
+  { id: 'home', label: 'Home' },
   { id: 'playground', label: 'Play' },
   { id: 'api', label: 'API Flow' },
   { id: 'cache', label: 'Caches' },
@@ -18,7 +20,7 @@ const navItems: { id: 'playground' | 'api' | 'cache' | 'docs'; label: string }[]
 
 export function App() {
   const [graph, setGraph] = useState<CacheGraph | null>(null);
-  const [mode, setMode] = useState<'playground' | 'api' | 'cache' | 'docs'>('playground');
+  const [mode, setMode] = useState<'home' | 'playground' | 'api' | 'cache' | 'docs'>('home');
   const [selectedEndpoint, setSelectedEndpoint] = useState<EndpointNode | null>(null);
   const [selectedCache, setSelectedCache] = useState<CacheBucket | null>(null);
   const [selectedHop, setSelectedHop] = useState<FlowHop | null>(null);
@@ -99,6 +101,7 @@ export function App() {
         />
 
         <main className="flex-1 h-full relative">
+          {mode === 'home' && <HomeView onNavigate={(m) => setMode(m)} />}
           {mode === 'playground' && (
             <PlaygroundView
               endpoints={graph?.endpoints || []}
