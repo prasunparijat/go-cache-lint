@@ -83,7 +83,7 @@ export const DocsView: React.FC = () => {
         ))}
       </nav>
 
-      <article className="flex-1 overflow-y-auto px-10 py-8 max-w-4xl space-y-8">
+      <article className="flex-1 overflow-y-auto px-10 py-8 space-y-8">
         {active === 'quickstart' && (
           <>
             <header className="space-y-2 border-b border-slate-200 pb-6">

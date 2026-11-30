@@ -16,7 +16,7 @@ export const HomeView: React.FC<Props> = ({ onNavigate }) => {
   };
   return (
     <div className="h-full overflow-y-auto bg-white">
-      <div className="max-w-4xl mx-auto px-8 py-16 space-y-16">
+      <div className="w-full px-8 sm:px-12 py-12 space-y-14">
         {/* Hero */}
         <section className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-br from-sky-50/70 via-white/80 to-slate-50/70 backdrop-blur-md p-8 sm:p-10 space-y-6">
           <img

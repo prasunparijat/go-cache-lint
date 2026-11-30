@@ -100,7 +100,7 @@ export const PlaygroundView: React.FC<Props> = ({ endpoints, onLoadGraph }) => {
 
   return (
     <div className="h-full overflow-y-auto bg-white px-10 py-8">
-      <div className="max-w-4xl space-y-6">
+      <div className="w-full space-y-6">
         <header className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-6">
           <div className="space-y-2">
             <div className="text-xs font-semibold uppercase tracking-wider text-sky-600">
