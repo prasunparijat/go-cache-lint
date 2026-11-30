@@ -35,8 +35,8 @@ const TerminalBlock: React.FC<{ title?: string; code: string }> = ({ title = 'Te
         <button onClick={copy} className="hover:text-white transition flex items-center gap-1">
           {copied ? (
             <>
-              <Check className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="text-emerald-400">Copied</span>
+              <Check className="w-3.5 h-3.5 text-sky-400" />
+              <span className="text-sky-400">Copied</span>
             </>
           ) : (
             <Copy className="w-3.5 h-3.5" />

@@ -213,7 +213,7 @@ export const PlaygroundView: React.FC<Props> = ({ endpoints, onLoadGraph }) => {
           >
             <span>// @CacheEvict(cache="users", key="#id")</span>
             {copiedFix ? (
-              <Check className="w-3.5 h-3.5 text-emerald-600" />
+              <Check className="w-3.5 h-3.5 text-sky-600" />
             ) : (
               <Copy className="w-3.5 h-3.5 opacity-70" />
             )}

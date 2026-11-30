@@ -57,8 +57,8 @@ export const HomeView: React.FC<Props> = ({ onNavigate }) => {
               >
                 {copied ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
-                    <span className="text-[11px] text-emerald-400">Copied</span>
+                    <Check className="w-3.5 h-3.5 text-sky-400" />
+                    <span className="text-[11px] text-sky-400">Copied</span>
                   </>
                 ) : (
                   <Copy className="w-3.5 h-3.5" />
