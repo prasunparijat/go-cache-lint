@@ -44,7 +44,10 @@ export function App() {
     <div className="h-screen w-screen flex flex-col bg-white text-slate-900">
       <header className="h-14 border-b border-slate-200 bg-white px-6 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2.5">
-          <img src="./go-cache-lint-logo.svg" alt="go-cache-lint" className="h-7 w-auto" />
+          <img src="./go-cache-lint-icon.svg" alt="go-cache-lint" className="w-6 h-6" />
+          <span className="font-sans font-bold text-base tracking-tight text-slate-900">
+            <span className="text-sky-500">go</span>-cache-lint
+          </span>
           <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
             v0.1
           </span>
