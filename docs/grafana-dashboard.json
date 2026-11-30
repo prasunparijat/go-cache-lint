@@ -1,0 +1,23 @@
+{
+  "title": "go-cache-lint Observability",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Cache Hit Ratio",
+      "targets": [{ "expr": "go_cache_lint_hit_ratio" }]
+    },
+    {
+      "type": "stat",
+      "title": "Average TAT (ms)",
+      "targets": [{ "expr": "go_cache_lint_avg_tat_seconds * 1000" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Hits vs Misses",
+      "targets": [
+        { "expr": "rate(go_cache_lint_hits_total[1m])", "legendFormat": "Hits" },
+        { "expr": "rate(go_cache_lint_misses_total[1m])", "legendFormat": "Misses" }
+      ]
+    }
+  ]
+}

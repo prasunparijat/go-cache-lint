@@ -1,0 +1,9 @@
+version: "2"
+linters:
+  enable:
+    - gocachelint
+  settings:
+    custom:
+      gocachelint:
+        type: module
+        description: Declarative cache annotation static analyzer

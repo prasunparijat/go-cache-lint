@@ -1,0 +1,5 @@
+metrics:
+  enabled: true
+  provider: prometheus # prometheus | grafana | none
+  listen_addr: ":9090"
+  namespace: "go_cache_lint"
