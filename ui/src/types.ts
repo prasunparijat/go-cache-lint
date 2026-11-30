@@ -1,3 +1,10 @@
+export interface CacheOpInfo {
+  op: 'SET' | 'PUT' | 'EVICT';
+  cacheName: string;
+  keyExpr: string;
+  ttl?: string;
+}
+
 export interface FlowHop {
   stepIndex: number;
   funcName: string;
@@ -6,6 +13,7 @@ export interface FlowHop {
   cacheName: string;
   keyExpr: string;
   ttl: string;
+  cacheOps?: CacheOpInfo[];
   file: string;
   line: number;
   snippet: string;

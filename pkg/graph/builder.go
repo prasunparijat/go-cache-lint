@@ -193,36 +193,35 @@ func BuildGraph(patterns ...string) (*CacheGraph, error) {
 						Snippet:   readSnippet(fe.file, fe.line),
 					}
 					hasCacheOp := false
+					addOp := func(op, cacheName, keyExpr, ttl string) {
+						hop.CacheOps = append(hop.CacheOps, CacheOpInfo{
+							Op: op, CacheName: cacheName, KeyExpr: keyExpr, TTL: ttl,
+						})
+						if hop.CacheOp == "" {
+							hop.CacheOp = op
+							hop.CacheName = cacheName
+							hop.KeyExpr = keyExpr
+							hop.TTL = ttl
+						} else if !strings.Contains(hop.CacheName, cacheName) {
+							hop.CacheName += ", " + cacheName
+						}
+						hasCacheOp = true
+					}
 					for _, ann := range fe.annotations {
 						switch a := ann.(type) {
 						case annotation.Cacheable:
-							hop.CacheOp = "SET"
-							hop.CacheName = a.Cache
-							hop.KeyExpr = a.Key
-							hop.TTL = a.RawTTL
-							hasCacheOp = true
+							addOp("SET", a.Cache, a.Key, a.RawTTL)
 						case annotation.CachePut:
-							hop.CacheOp = "PUT"
-							hop.CacheName = a.Cache
-							hop.KeyExpr = a.Key
-							hop.TTL = a.RawTTL
-							hasCacheOp = true
+							addOp("PUT", a.Cache, a.Key, a.RawTTL)
 						case annotation.CacheEvict:
-							hop.CacheOp = "EVICT"
-							hop.CacheName = a.Cache
-							hop.KeyExpr = a.Key
-							hasCacheOp = true
+							addOp("EVICT", a.Cache, a.Key, "")
 						case annotation.Caching:
-							hop.CacheOp = "EVICT"
-							if len(a.Evicts) > 0 {
-								hop.CacheName = a.Evicts[0].Cache
-								hop.KeyExpr = a.Evicts[0].Key
-							} else if len(a.Puts) > 0 {
-								hop.CacheOp = "PUT"
-								hop.CacheName = a.Puts[0].Cache
-								hop.KeyExpr = a.Puts[0].Key
+							for _, ev := range a.Evicts {
+								addOp("EVICT", ev.Cache, ev.Key, "")
 							}
-							hasCacheOp = true
+							for _, p := range a.Puts {
+								addOp("PUT", p.Cache, p.Key, p.RawTTL)
+							}
 						}
 					}
 					if fe.isWrite && !hasCacheOp && role != "handler" {

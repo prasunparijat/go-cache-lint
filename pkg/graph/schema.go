@@ -20,18 +20,27 @@ type EndpointNode struct {
 	Hops    []FlowHop `json:"hops"`
 }
 
+// CacheOpInfo describes a single cache operation on a function.
+type CacheOpInfo struct {
+	Op        string `json:"op"` // "SET" | "PUT" | "EVICT"
+	CacheName string `json:"cacheName"`
+	KeyExpr   string `json:"keyExpr"`
+	TTL       string `json:"ttl,omitempty"`
+}
+
 // FlowHop represents a single step in the execution call chain.
 type FlowHop struct {
-	StepIndex  int    `json:"stepIndex"`
-	FuncName   string `json:"funcName"`
-	Role       string `json:"role"`      // "handler" | "service" | "repository"
-	CacheOp    string `json:"cacheOp"`   // "SET" | "PUT" | "EVICT" | "UNPROTECTED_WRITE" | ""
-	CacheName  string `json:"cacheName"`
-	KeyExpr    string `json:"keyExpr"`
-	TTL        string `json:"ttl"`
-	File       string `json:"file"`
-	Line       int    `json:"line"`
-	Snippet    string `json:"snippet"`
+	StepIndex  int           `json:"stepIndex"`
+	FuncName   string        `json:"funcName"`
+	Role       string        `json:"role"`      // "handler" | "service" | "repository"
+	CacheOp    string        `json:"cacheOp"`   // "SET" | "PUT" | "EVICT" | "UNPROTECTED_WRITE" | ""
+	CacheName  string        `json:"cacheName"`
+	KeyExpr    string        `json:"keyExpr"`
+	TTL        string        `json:"ttl"`
+	CacheOps   []CacheOpInfo `json:"cacheOps,omitempty"`
+	File       string        `json:"file"`
+	Line       int           `json:"line"`
+	Snippet    string        `json:"snippet"`
 }
 
 // CacheBucket summarizes all readers, updaters, evictors, and unprotected writers for a cache namespace.
