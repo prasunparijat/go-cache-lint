@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Play, RotateCcw, Database, Server, AlertTriangle } from 'lucide-react';
-import { EndpointNode } from '../types';
+import { Play, RotateCcw, Database, Server, AlertTriangle, Download, Upload } from 'lucide-react';
+import { CacheGraph, EndpointNode } from '../types';
 
 interface Props {
   endpoints: EndpointNode[];
+  onLoadGraph?: (g: CacheGraph) => void;
 }
 
 interface CacheEntry {
@@ -13,12 +14,14 @@ interface CacheEntry {
   stale: boolean;
 }
 
-export const PlaygroundView: React.FC<Props> = ({ endpoints }) => {
+export const PlaygroundView: React.FC<Props> = ({ endpoints, onLoadGraph }) => {
   const [bucket, setBucket] = useState<CacheEntry[]>([]);
   const [dbVersion, setDbVersion] = useState(1);
   const [hits, setHits] = useState(0);
   const [misses, setMisses] = useState(0);
   const [lastTat, setLastTat] = useState<number | null>(null);
+  const [lastAction, setLastAction] = useState<string>('Click any API endpoint below to simulate a request.');
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const activeKey = 'users:u-1';
 
   const totalGets = hits + misses;
@@ -36,10 +39,12 @@ export const PlaygroundView: React.FC<Props> = ({ endpoints }) => {
       if (found) {
         setHits((h) => h + 1);
         setLastTat(1.2);
+        setLastAction(`Cache HIT → Returned ${found.value} from cache in 1.2 ms (DB skipped)`);
       } else {
         setMisses((m) => m + 1);
         setBucket([{ key: activeKey, value: `User{v${dbVersion}}`, stale: false }]);
         setLastTat(42.5);
+        setLastAction(`Cache MISS → Queried DB (v${dbVersion}) & stored in cache (42.5 ms)`);
       }
       return;
     }
@@ -50,13 +55,32 @@ export const PlaygroundView: React.FC<Props> = ({ endpoints }) => {
     if (hasPut) {
       setBucket([{ key: activeKey, value: `User{v${nextVer}}`, stale: false }]);
       setLastTat(38.0);
+      setLastAction(`@CachePut → Updated DB to v${nextVer} & refreshed cache`);
     } else if (hasEvict) {
       setBucket([]);
       setLastTat(29.4);
+      setLastAction(`@CacheEvict → Updated DB to v${nextVer} & evicted cache`);
     } else if (isUnprotected) {
       setBucket((prev) => prev.map((b) => (b.key === activeKey ? { ...b, stale: true } : b)));
       setLastTat(35.1);
+      setLastAction(`⚠️ Unprotected Write → DB updated to v${nextVer}, but cache was NOT evicted!`);
     }
+  };
+
+  const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !onLoadGraph) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result)) as CacheGraph;
+        onLoadGraph(parsed);
+        setLastAction(`Loaded ${file.name} (${parsed.endpoints?.length || 0} endpoints)`);
+      } catch {
+        setLastAction('Invalid cache-graph.json file');
+      }
+    };
+    reader.readAsText(file);
   };
 
   const reset = () => {
@@ -70,16 +94,41 @@ export const PlaygroundView: React.FC<Props> = ({ endpoints }) => {
   return (
     <div className="h-full overflow-y-auto bg-white px-10 py-8">
       <div className="max-w-4xl space-y-6">
-        <header className="space-y-2 border-b border-slate-200 pb-6">
-          <div className="text-xs font-semibold uppercase tracking-wider text-sky-600">
-            Playground
+        <header className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-6">
+          <div className="space-y-2">
+            <div className="text-xs font-semibold uppercase tracking-wider text-sky-600">
+              Playground
+            </div>
+            <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
+              Interactive Cache Simulator
+            </h1>
+            <p className="text-sm text-slate-600">
+              Simulate API hits to see cache fills, evictions, TAT, and stale-write hazards.
+            </p>
           </div>
-          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
-            Interactive Cache Simulator
-          </h1>
-          <p className="text-sm text-slate-600">
-            Fire simulated API hits to observe cache fills, evictions, TAT, and stale-write hazards.
-          </p>
+          <div className="flex items-center gap-2">
+            <a
+              href="https://github.com/prasunparijat/go-cache-lint/archive/refs/heads/main.zip"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Download Repo
+            </a>
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-900 hover:bg-slate-800 text-white"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              Upload cache-graph.json
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json"
+              onChange={handleUpload}
+              className="hidden"
+            />
+          </div>
         </header>
 
         {/* Compact Stats & Reset Bar */}
@@ -104,21 +153,38 @@ export const PlaygroundView: React.FC<Props> = ({ endpoints }) => {
       </div>
 
       {/* Actionable Endpoint Triggers */}
-      <div className="flex flex-wrap gap-2">
-        {endpoints.map((ep) => (
-          <button
-            key={ep.id}
-            onClick={() => simulateHit(ep)}
-            className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-mono transition ${
-              ep.status === 'warning'
-                ? 'border-amber-300 bg-amber-50/60 hover:bg-amber-100/70 text-amber-900'
-                : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-800'
-            }`}
-          >
-            <Play className="w-3 h-3 opacity-60" />
-            <span className="font-semibold">{ep.path}</span>
-          </button>
-        ))}
+      <div className="space-y-2">
+        <div className="flex flex-wrap gap-2">
+          {endpoints.map((ep) => {
+            const op = ep.hops.find((h) => h.cacheOp)?.cacheOp || 'READ';
+            const badge =
+              op === 'SET'
+                ? 'READ · @Cacheable'
+                : op === 'PUT'
+                ? 'WRITE · @CachePut'
+                : op === 'EVICT'
+                ? 'DELETE · @CacheEvict'
+                : op === 'UNPROTECTED_WRITE'
+                ? 'WRITE · Missing Evict!'
+                : 'READ';
+            return (
+              <button
+                key={ep.id}
+                onClick={() => simulateHit(ep)}
+                className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-mono transition ${
+                  ep.status === 'warning'
+                    ? 'border-amber-300 bg-amber-50/70 hover:bg-amber-100 text-amber-900'
+                    : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-800'
+                }`}
+              >
+                <Play className="w-3 h-3 opacity-60" />
+                <span className="font-semibold">{ep.path}</span>
+                <span className="text-[10px] opacity-70">({badge})</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="text-xs font-mono text-slate-600 px-1">{lastAction}</div>
       </div>
 
       {/* Inline Stale Warning */}

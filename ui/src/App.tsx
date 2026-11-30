@@ -89,7 +89,16 @@ export function App() {
         />
 
         <main className="flex-1 h-full relative">
-          {mode === 'playground' && <PlaygroundView endpoints={graph?.endpoints || []} />}
+          {mode === 'playground' && (
+            <PlaygroundView
+              endpoints={graph?.endpoints || []}
+              onLoadGraph={(g) => {
+                setGraph(g);
+                if (g.endpoints?.length) setSelectedEndpoint(g.endpoints[0]);
+                if (g.caches?.length) setSelectedCache(g.caches[0]);
+              }}
+            />
+          )}
           {mode === 'api' && (
             <FlowCanvas endpoint={selectedEndpoint} onSelectHop={setSelectedHop} />
           )}
