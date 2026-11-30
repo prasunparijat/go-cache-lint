@@ -1,94 +1,164 @@
 import React, { useState } from 'react';
-import { BookOpen, Terminal, ShieldAlert, Activity, Layers } from 'lucide-react';
+import { Copy, Check } from 'lucide-react';
 
 type DocSection = 'quickstart' | 'annotations' | 'rules' | 'metrics' | 'connectors';
 
-const sections: { id: DocSection; title: string; icon: React.ReactNode }[] = [
-  { id: 'quickstart', title: 'Quick Start & CLI', icon: <Terminal className="w-4 h-4" /> },
-  { id: 'annotations', title: 'Annotation Reference', icon: <BookOpen className="w-4 h-4" /> },
-  { id: 'rules', title: 'Lint Rules (GCL001–005)', icon: <ShieldAlert className="w-4 h-4" /> },
-  { id: 'metrics', title: 'TAT & Prometheus/Grafana', icon: <Activity className="w-4 h-4" /> },
-  { id: 'connectors', title: 'Connectors & Codegen', icon: <Layers className="w-4 h-4" /> },
+const navGroups: { group: string; items: { id: DocSection; label: string }[] }[] = [
+  {
+    group: 'Getting Started',
+    items: [
+      { id: 'quickstart', label: 'Installation & CLI' },
+      { id: 'annotations', label: 'Annotations' },
+    ],
+  },
+  {
+    group: 'Core Concepts',
+    items: [
+      { id: 'rules', label: 'Lint Rules (GCL001–005)' },
+      { id: 'metrics', label: 'TAT & Prometheus' },
+      { id: 'connectors', label: 'Connectors & Codegen' },
+    ],
+  },
 ];
+
+const TerminalBlock: React.FC<{ title?: string; code: string }> = ({ title = 'Terminal', code }) => {
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    navigator.clipboard.writeText(code);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+  return (
+    <div className="rounded-xl overflow-hidden bg-slate-950 border border-slate-800 shadow-sm">
+      <div className="flex items-center justify-between px-3.5 py-2 border-b border-slate-800/80 text-[11px] font-mono text-slate-400">
+        <span>{title}</span>
+        <button onClick={copy} className="hover:text-white transition flex items-center gap-1">
+          {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+        </button>
+      </div>
+      <pre className="p-4 text-xs font-mono text-slate-100 overflow-x-auto leading-relaxed">
+        <code>{code}</code>
+      </pre>
+    </div>
+  );
+};
 
 export const DocsView: React.FC = () => {
   const [active, setActive] = useState<DocSection>('quickstart');
 
   return (
     <div className="h-full flex bg-white overflow-hidden">
-      <nav className="w-60 border-r border-slate-200 p-4 space-y-1 bg-slate-50/60">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-2.5 mb-2">
-          Documentation
-        </div>
-        {sections.map((s) => (
-          <button
-            key={s.id}
-            onClick={() => setActive(s.id)}
-            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition ${
-              active === s.id
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-            }`}
-          >
-            {s.icon}
-            {s.title}
-          </button>
+      <nav className="w-60 border-r border-slate-200 p-6 space-y-6 overflow-y-auto">
+        {navGroups.map((g) => (
+          <div key={g.group}>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+              {g.group}
+            </div>
+            <div className="space-y-1 border-l border-slate-200">
+              {g.items.map((item) => {
+                const isActive = active === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setActive(item.id)}
+                    className={`w-full text-left pl-3.5 py-1 text-xs transition -ml-px border-l-2 ${
+                      isActive
+                        ? 'border-slate-900 font-semibold text-slate-900'
+                        : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         ))}
       </nav>
 
-      <article className="flex-1 overflow-y-auto p-8 max-w-3xl space-y-6 text-slate-700 text-sm leading-relaxed">
+      <article className="flex-1 overflow-y-auto px-10 py-8 max-w-4xl space-y-8">
         {active === 'quickstart' && (
           <>
-            <div>
-              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Quick Start</h1>
-              <p className="text-slate-500 mt-1">
-                Install <code className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">go-cache-lint</code> and run compile-time cache analysis.
+            <header className="space-y-2 border-b border-slate-200 pb-6">
+              <div className="text-xs font-semibold uppercase tracking-wider text-sky-600">
+                Getting Started
+              </div>
+              <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
+                Get started with go-cache-lint
+              </h1>
+              <p className="text-sm text-slate-600">
+                Catch missing cache invalidations at compile time with zero runtime reflection.
               </p>
+            </header>
+
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                <div className="space-y-1.5">
+                  <span className="inline-block font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                    01
+                  </span>
+                  <h3 className="text-sm font-semibold text-slate-900">Install the CLI</h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    Install <code className="font-mono text-slate-800">go-cache-lint</code> globally or integrate it directly into <code className="font-mono text-slate-800">go vet</code>.
+                  </p>
+                </div>
+                <TerminalBlock code={`go install github.com/prasunparijat/go-cache-lint/cmd/go-cache-lint@latest`} />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                <div className="space-y-1.5">
+                  <span className="inline-block font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                    02
+                  </span>
+                  <h3 className="text-sm font-semibold text-slate-900">Run during compilation</h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    Execute static analysis on every build or launch the interactive Flow Explorer.
+                  </p>
+                </div>
+                <TerminalBlock
+                  code={`go vet -vettool=$(which go-cache-lint) ./...\ngo-cache-lint serve ./examples/ecommerce-api/...`}
+                />
+              </div>
             </div>
-            <pre className="p-4 rounded-xl bg-slate-900 text-slate-100 text-xs overflow-x-auto">
-              <code>{`# Install CLI
-go install github.com/prasunparijat/go-cache-lint/cmd/go-cache-lint@latest
-
-# Run as part of go vet / compilation
-go vet -vettool=$(which go-cache-lint) ./...
-
-# Launch interactive Playground & Flow Explorer
-go-cache-lint serve ./examples/ecommerce-api/...`}</code>
-            </pre>
           </>
         )}
 
         {active === 'annotations' && (
           <>
-            <div>
-              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Annotation Reference</h1>
-              <p className="text-slate-500 mt-1">
-                Zero-reflection doc-comment annotations validated against <code className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">go/types</code>.
+            <header className="space-y-2 border-b border-slate-200 pb-6">
+              <div className="text-xs font-semibold uppercase tracking-wider text-sky-600">
+                Getting Started
+              </div>
+              <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
+                Declarative Annotations
+              </h1>
+              <p className="text-sm text-slate-600">
+                Doc-comment tags validated against <code className="font-mono">go/types</code>.
               </p>
-            </div>
-            <pre className="p-4 rounded-xl bg-slate-900 text-slate-100 text-xs overflow-x-auto">
-              <code>{`// @Cacheable(cache="users", key="#id", ttl="15m", unless="#result == nil")
+            </header>
+            <TerminalBlock
+              title="service.go"
+              code={`// @Cacheable(cache="users", key="#id", ttl="15m", unless="#result == nil")
 func (s *UserService) GetUserByID(ctx context.Context, id string) (*User, error)
 
 // @CachePut(cache="users", key="#user.ID", ttl="15m")
 func (s *UserService) UpdateUser(ctx context.Context, user *User) (*User, error)
 
 // @CacheEvict(cache="users", key="#id", beforeInvocation=false)
-func (s *UserService) DeleteUser(ctx context.Context, id string) error
-
-// @Caching(
-//   evict = { @CacheEvict(cache="users", key="#order.UserID") },
-//   put   = { @CachePut(cache="orders", key="#order.ID") }
-// )
-func (s *OrderService) PlaceOrder(ctx context.Context, order *Order) error`}</code>
-            </pre>
+func (s *UserService) DeleteUser(ctx context.Context, id string) error`}
+            />
           </>
         )}
 
         {active === 'rules' && (
           <>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Lint Rules</h1>
-            <div className="space-y-3">
+            <header className="space-y-2 border-b border-slate-200 pb-6">
+              <div className="text-xs font-semibold uppercase tracking-wider text-sky-600">
+                Core Concepts
+              </div>
+              <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Lint Rules</h1>
+            </header>
+            <div className="divide-y divide-slate-200 border border-slate-200 rounded-xl">
               {[
                 ['GCL001', 'Unprotected Mutation', 'Write function has no @CacheEvict or @CachePut in its call chain.'],
                 ['GCL002', 'Key Type Mismatch', 'Key expression type differs across @Cacheable / @CacheEvict in the same namespace.'],
@@ -96,14 +166,14 @@ func (s *OrderService) PlaceOrder(ctx context.Context, order *Order) error`}</co
                 ['GCL004', 'Orphaned Cache', '@CacheEvict or @CachePut targets a cache with no @Cacheable reader.'],
                 ['GCL005', 'Invalid Key Reference', '#param or #param.Field does not exist on the function signature.'],
               ].map(([id, title, desc]) => (
-                <div key={id} className="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">
-                      {id}
-                    </span>
-                    <span className="font-semibold text-slate-900">{title}</span>
+                <div key={id} className="p-4 flex items-start gap-4">
+                  <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 shrink-0">
+                    {id}
+                  </span>
+                  <div>
+                    <div className="text-sm font-semibold text-slate-900">{title}</div>
+                    <p className="text-xs text-slate-600 mt-0.5">{desc}</p>
                   </div>
-                  <p className="text-xs text-slate-600 mt-1.5">{desc}</p>
                 </div>
               ))}
             </div>
@@ -112,32 +182,40 @@ func (s *OrderService) PlaceOrder(ctx context.Context, order *Order) error`}</co
 
         {active === 'metrics' && (
           <>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">TAT & Prometheus / Grafana</h1>
-            <p className="text-slate-500">
-              Enable config-based Turnaround Time (TAT) and hit/miss ratio logging via <code className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">cache-lint.yaml</code>:
-            </p>
-            <pre className="p-4 rounded-xl bg-slate-900 text-slate-100 text-xs overflow-x-auto">
-              <code>{`metrics:
-  enabled: true
-  provider: prometheus # prometheus | grafana | none
-  listen_addr: ":9090"
-  namespace: "go_cache_lint"`}</code>
-            </pre>
-            <p className="text-xs text-slate-500">
-              Import <code className="font-mono bg-slate-100 px-1 py-0.5 rounded">docs/grafana-dashboard.json</code> into Grafana to visualize Hit Ratio, Avg TAT (ms), and Hits/Misses rate.
-            </p>
+            <header className="space-y-2 border-b border-slate-200 pb-6">
+              <div className="text-xs font-semibold uppercase tracking-wider text-sky-600">
+                Core Concepts
+              </div>
+              <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
+                TAT & Prometheus / Grafana
+              </h1>
+              <p className="text-sm text-slate-600">
+                Config-driven Turnaround Time (TAT) and hit/miss ratio metrics.
+              </p>
+            </header>
+            <TerminalBlock
+              title="cache-lint.yaml"
+              code={`metrics:\n  enabled: true\n  provider: prometheus # prometheus | grafana | none\n  listen_addr: ":9090"\n  namespace: "go_cache_lint"`}
+            />
           </>
         )}
 
         {active === 'connectors' && (
           <>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Connectors & Codegen</h1>
-            <p className="text-slate-500">
-              Generate zero-reflection cache key builders for Redis, Memcached, or In-Memory connectors:
-            </p>
-            <pre className="p-4 rounded-xl bg-slate-900 text-slate-100 text-xs overflow-x-auto">
-              <code>{`go-cache-lint generate --pkg cachegen -o cache_gen.go ./examples/ecommerce-api/...`}</code>
-            </pre>
+            <header className="space-y-2 border-b border-slate-200 pb-6">
+              <div className="text-xs font-semibold uppercase tracking-wider text-sky-600">
+                Core Concepts
+              </div>
+              <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
+                Connectors & Codegen
+              </h1>
+              <p className="text-sm text-slate-600">
+                Generate zero-reflection key builders for Redis, Memcached, or In-Memory adapters.
+              </p>
+            </header>
+            <TerminalBlock
+              code={`go-cache-lint generate --pkg cachegen -o cache_gen.go ./examples/ecommerce-api/...`}
+            />
           </>
         )}
       </article>
