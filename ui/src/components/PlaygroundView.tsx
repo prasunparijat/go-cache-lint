@@ -20,7 +20,8 @@ export const PlaygroundView: React.FC<Props> = ({ endpoints, onLoadGraph }) => {
   const [hits, setHits] = useState(0);
   const [misses, setMisses] = useState(0);
   const [lastTat, setLastTat] = useState<number | null>(null);
-  const [lastAction, setLastAction] = useState<string>('Click any API endpoint below to simulate a request.');
+  const [lastSource, setLastSource] = useState<'cache' | 'db' | null>(null);
+  const [lastAction, setLastAction] = useState<string>('Click any endpoint below — or try "1. Read" then "2. Missing Evict" to see a stale cache bug.');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const activeKey = 'users:u-1';
 
@@ -39,11 +40,13 @@ export const PlaygroundView: React.FC<Props> = ({ endpoints, onLoadGraph }) => {
       if (found) {
         setHits((h) => h + 1);
         setLastTat(1.2);
+        setLastSource('cache');
         setLastAction(`Cache HIT → Returned ${found.value} from cache in 1.2 ms (DB skipped)`);
       } else {
         setMisses((m) => m + 1);
         setBucket([{ key: activeKey, value: `User{v${dbVersion}}`, stale: false }]);
         setLastTat(42.5);
+        setLastSource('db');
         setLastAction(`Cache MISS → Queried DB (v${dbVersion}) & stored in cache (42.5 ms)`);
       }
       return;
@@ -51,6 +54,7 @@ export const PlaygroundView: React.FC<Props> = ({ endpoints, onLoadGraph }) => {
 
     const nextVer = dbVersion + 1;
     setDbVersion(nextVer);
+    setLastSource('db');
 
     if (hasPut) {
       setBucket([{ key: activeKey, value: `User{v${nextVer}}`, stale: false }]);
@@ -89,6 +93,8 @@ export const PlaygroundView: React.FC<Props> = ({ endpoints, onLoadGraph }) => {
     setHits(0);
     setMisses(0);
     setLastTat(null);
+    setLastSource(null);
+    setLastAction('Reset complete. Click any endpoint below to simulate a request.');
   };
 
   return (
@@ -204,10 +210,21 @@ export const PlaygroundView: React.FC<Props> = ({ endpoints, onLoadGraph }) => {
 
       {/* Side-by-Side Cache Bucket & DB Table */}
       <div className="grid grid-cols-2 gap-4">
-        <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-3">
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-            <Database className="w-4 h-4 text-emerald-600" />
-            Cache Bucket (users)
+        <div
+          className={`p-4 rounded-xl bg-white border transition space-y-3 ${
+            lastSource === 'cache' ? 'border-emerald-400 ring-2 ring-emerald-100' : 'border-slate-200'
+          }`}
+        >
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+            <span className="flex items-center gap-2">
+              <Database className="w-4 h-4 text-emerald-600" />
+              Cache Bucket (users)
+            </span>
+            {lastSource === 'cache' && (
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+                Served (1.2 ms)
+              </span>
+            )}
           </div>
           <div className="min-h-[110px] p-3 rounded-lg bg-slate-50 border border-dashed border-slate-300 flex flex-col justify-center">
             <AnimatePresence>
@@ -237,10 +254,21 @@ export const PlaygroundView: React.FC<Props> = ({ endpoints, onLoadGraph }) => {
           </div>
         </div>
 
-        <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-3">
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-            <Server className="w-4 h-4 text-sky-600" />
-            Database Table (users)
+        <div
+          className={`p-4 rounded-xl bg-white border transition space-y-3 ${
+            lastSource === 'db' ? 'border-sky-400 ring-2 ring-sky-100' : 'border-slate-200'
+          }`}
+        >
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+            <span className="flex items-center gap-2">
+              <Server className="w-4 h-4 text-sky-600" />
+              Database Table (users)
+            </span>
+            {lastSource === 'db' && (
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-sky-50 text-sky-700">
+                Queried ({lastTat} ms)
+              </span>
+            )}
           </div>
           <div className="min-h-[110px] p-3 rounded-lg bg-slate-50 border border-slate-200 font-mono text-xs flex flex-col justify-center space-y-1">
             <div className="text-slate-400">id | email | version</div>
