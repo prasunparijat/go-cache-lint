@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ReactFlow, Background, Controls, Node, Edge, MarkerType } from '@xyflow/react';
+import { ReactFlow, Background, Controls, Node, Edge, MarkerType, Position } from '@xyflow/react';
 import { CacheBucket } from '../types';
 
 interface Props {
@@ -14,6 +14,8 @@ export const BlastRadiusView: React.FC<Props> = ({ cache }) => {
       {
         id: 'center',
         position: { x: 320, y: 180 },
+        sourcePosition: Position.Right,
+        targetPosition: Position.Left,
         data: {
           label: (
             <div className="text-center">
@@ -40,6 +42,8 @@ export const BlastRadiusView: React.FC<Props> = ({ cache }) => {
         ns.push({
           id,
           position: { x, y: startY + idx * 80 },
+          sourcePosition: toCenter ? Position.Right : Position.Left,
+          targetPosition: toCenter ? Position.Right : Position.Left,
           data: {
             label: (
               <div>

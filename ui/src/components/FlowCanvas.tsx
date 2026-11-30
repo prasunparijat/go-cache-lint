@@ -6,6 +6,7 @@ import {
   Node,
   Edge,
   MarkerType,
+  Position,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import dagre from 'dagre';
@@ -122,7 +123,12 @@ export const FlowCanvas: React.FC<Props> = ({ endpoint, onSelectHop }) => {
     dagre.layout(g);
     const laidOut = rawNodes.map((n) => {
       const pos = g.node(n.id);
-      return { ...n, position: { x: pos.x - 110, y: pos.y - 40 } };
+      return {
+        ...n,
+        sourcePosition: Position.Right,
+        targetPosition: Position.Left,
+        position: { x: pos.x - 110, y: pos.y - 40 },
+      };
     });
 
     return { nodes: laidOut, edges: rawEdges };

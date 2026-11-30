@@ -6,8 +6,8 @@ import { CacheBucket, EndpointNode } from '../types';
 interface Props {
   endpoints: EndpointNode[];
   caches: CacheBucket[];
-  mode: 'playground' | 'api' | 'cache' | '3d' | 'docs';
-  onModeChange: (m: 'playground' | 'api' | 'cache' | '3d' | 'docs') => void;
+  mode: 'playground' | 'api' | 'cache' | 'docs';
+  onModeChange: (m: 'playground' | 'api' | 'cache' | 'docs') => void;
   selectedEndpointId: string | null;
   selectedCacheName: string | null;
   onSelectEndpoint: (ep: EndpointNode) => void;
@@ -81,14 +81,6 @@ export const EndpointSidebar: React.FC<Props> = ({
               Caches
             </button>
             <button
-              onClick={() => onModeChange('3d')}
-              className={`px-2 py-1 rounded-md font-medium transition ${
-                mode === '3d' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
-              }`}
-            >
-              3D
-            </button>
-            <button
               onClick={() => onModeChange('docs')}
               className={`px-2 py-1 rounded-md font-medium transition ${
                 mode === 'docs' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
@@ -111,7 +103,7 @@ export const EndpointSidebar: React.FC<Props> = ({
       </div>
 
       <div className="flex-1 overflow-y-auto p-3 space-y-4">
-        {mode === 'api' || mode === '3d' ? (
+        {mode === 'api' ? (
           Object.entries(grouped).map(([tag, eps]) => (
             <div key={tag}>
               <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 uppercase tracking-wider px-2 mb-1.5">

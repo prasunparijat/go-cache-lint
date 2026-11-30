@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { EndpointSidebar } from './components/EndpointSidebar';
 import { FlowCanvas } from './components/FlowCanvas';
 import { BlastRadiusView } from './components/BlastRadiusView';
-import { Topology3DView } from './components/Topology3DView';
 import { PlaygroundView } from './components/PlaygroundView';
 import { DocsView } from './components/DocsView';
 import { InspectorDrawer } from './components/InspectorDrawer';
@@ -11,7 +10,7 @@ import { CacheBucket, CacheGraph, EndpointNode, FlowHop } from './types';
 
 export function App() {
   const [graph, setGraph] = useState<CacheGraph | null>(null);
-  const [mode, setMode] = useState<'playground' | 'api' | 'cache' | '3d' | 'docs'>('playground');
+  const [mode, setMode] = useState<'playground' | 'api' | 'cache' | 'docs'>('playground');
   const [selectedEndpoint, setSelectedEndpoint] = useState<EndpointNode | null>(null);
   const [selectedCache, setSelectedCache] = useState<CacheBucket | null>(null);
   const [selectedHop, setSelectedHop] = useState<FlowHop | null>(null);
@@ -77,7 +76,6 @@ export function App() {
             <FlowCanvas endpoint={selectedEndpoint} onSelectHop={setSelectedHop} />
           )}
           {mode === 'cache' && <BlastRadiusView cache={selectedCache} />}
-          {mode === '3d' && <Topology3DView caches={graph?.caches || []} />}
           {mode === 'docs' && <DocsView />}
         </main>
 
