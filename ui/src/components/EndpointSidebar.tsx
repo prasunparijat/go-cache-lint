@@ -6,8 +6,8 @@ import { CacheBucket, EndpointNode } from '../types';
 interface Props {
   endpoints: EndpointNode[];
   caches: CacheBucket[];
-  mode: 'playground' | 'api' | 'cache' | '3d';
-  onModeChange: (m: 'playground' | 'api' | 'cache' | '3d') => void;
+  mode: 'playground' | 'api' | 'cache' | '3d' | 'docs';
+  onModeChange: (m: 'playground' | 'api' | 'cache' | '3d' | 'docs') => void;
   selectedEndpointId: string | null;
   selectedCacheName: string | null;
   onSelectEndpoint: (ep: EndpointNode) => void;
@@ -87,6 +87,14 @@ export const EndpointSidebar: React.FC<Props> = ({
               }`}
             >
               3D
+            </button>
+            <button
+              onClick={() => onModeChange('docs')}
+              className={`px-2 py-1 rounded-md font-medium transition ${
+                mode === 'docs' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+              }`}
+            >
+              Docs
             </button>
           </div>
         </div>

@@ -4,13 +4,14 @@ import { FlowCanvas } from './components/FlowCanvas';
 import { BlastRadiusView } from './components/BlastRadiusView';
 import { Topology3DView } from './components/Topology3DView';
 import { PlaygroundView } from './components/PlaygroundView';
+import { DocsView } from './components/DocsView';
 import { InspectorDrawer } from './components/InspectorDrawer';
 import { sampleGraph } from './data/sampleGraph';
 import { CacheBucket, CacheGraph, EndpointNode, FlowHop } from './types';
 
 export function App() {
   const [graph, setGraph] = useState<CacheGraph | null>(null);
-  const [mode, setMode] = useState<'playground' | 'api' | 'cache' | '3d'>('playground');
+  const [mode, setMode] = useState<'playground' | 'api' | 'cache' | '3d' | 'docs'>('playground');
   const [selectedEndpoint, setSelectedEndpoint] = useState<EndpointNode | null>(null);
   const [selectedCache, setSelectedCache] = useState<CacheBucket | null>(null);
   const [selectedHop, setSelectedHop] = useState<FlowHop | null>(null);
@@ -77,6 +78,7 @@ export function App() {
           )}
           {mode === 'cache' && <BlastRadiusView cache={selectedCache} />}
           {mode === '3d' && <Topology3DView caches={graph?.caches || []} />}
+          {mode === 'docs' && <DocsView />}
         </main>
 
         <InspectorDrawer
