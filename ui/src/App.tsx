@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Github } from 'lucide-react';
 import { EndpointSidebar } from './components/EndpointSidebar';
 import { FlowCanvas } from './components/FlowCanvas';
 import { BlastRadiusView } from './components/BlastRadiusView';
@@ -68,6 +69,15 @@ export function App() {
               {graph.diagnostics.length} hazards
             </span>
           )}
+          <a
+            href="https://github.com/prasunparijat/go-cache-lint"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="GitHub Repository"
+            className="text-slate-500 hover:text-slate-900 transition"
+          >
+            <Github className="w-4 h-4" />
+          </a>
         </nav>
       </header>
 
